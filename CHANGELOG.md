@@ -28,6 +28,10 @@ and this project uses [semantic versioning](https://semver.org/spec/v2.0.0.html)
   number. A NaN or infinite timing or token sample, or a NaN approval-pause
   count, used to pass the gate with no reason, because comparisons with NaN
   are always false.
+- `current_state` now raises `ExecutionControlError` when two ledger events
+  share a `sequence` number. It used to sort them in input order and let the
+  later one overwrite the phase, so the same ledger could show a phase as both
+  unfinished and locked, thanks @yztutu (#52).
 
 ## [0.3.2] - 2026-12-04
 
