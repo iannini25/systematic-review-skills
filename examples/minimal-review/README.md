@@ -91,3 +91,17 @@ Expected: exit 0; the first command writes the standalone SVG without stdout,
 and the others print a flowchart or summary with 12 records identified,
 10 screened, 4 reports sought, 3 assessed, and 1 included study/report.
 Place the Mermaid output inside a `mermaid` fenced code block for GitHub.
+
+`prisma_flow_counts_other_methods.json` uses the same database and register
+counts and adds fictional website and citation searches. Render it from the
+repository root:
+
+```bash
+python3 .agents/shared/prisma_flow.py examples/minimal-review/prisma_flow_counts_other_methods.json --format svg --output /tmp/fictional-prisma-other-methods.svg
+python3 .agents/shared/prisma_flow.py examples/minimal-review/prisma_flow_counts_other_methods.json --format mermaid
+python3 .agents/shared/prisma_flow.py examples/minimal-review/prisma_flow_counts_other_methods.json --format text
+```
+
+All three formats show the other-methods column. The combined total is
+3 included studies and 4 included reports: 1 study and 1 report from
+databases and registers, plus 2 distinct studies and 3 reports from other methods.
