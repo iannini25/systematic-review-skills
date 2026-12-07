@@ -9,6 +9,10 @@ and this project uses [semantic versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+- The V2 scientific benchmark raises `BenchmarkError` with the case ID and
+  field name when a candidate gives a non-object `critical_fields` or
+  `expert_judgments`, instead of failing with `AttributeError` (#55), thanks
+  @iannini25 (#56).
 - The V2 scientific gate now blocks a benchmark run that supplies no
   screening decision for a case. A run with every decision missing used to
   score a perfect primary exclusion reason accuracy from an empty
