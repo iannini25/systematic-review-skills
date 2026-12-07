@@ -114,6 +114,11 @@ def scientific_metrics(
                 critical_errors.append({"case_id": case_id, "error": flag})
         expected_fields = gold_case.get("critical_fields", {})
         actual_fields = run.get("critical_fields", {})
+        actual_judgments = run.get("expert_judgments", {})
+        if not isinstance(actual_fields, dict):
+            raise BenchmarkError(f"candidate case {case_id}: critical_fields must be an object")
+        if not isinstance(actual_judgments, dict):
+            raise BenchmarkError(f"candidate case {case_id}: expert_judgments must be an object")
         for field, expected_value in expected_fields.items():
             critical_fields_total += 1
             critical_fields_correct += actual_fields.get(field) == expected_value
@@ -122,7 +127,7 @@ def scientific_metrics(
             evidence_correct += run.get("evidence_verified") is True
         for field, expected_value in gold_case.get("expert_judgments", {}).items():
             judgment_total += 1
-            judgment_correct += run.get("expert_judgments", {}).get(field) == expected_value
+            judgment_correct += actual_judgments.get(field) == expected_value
 
     return {
         "case_count": len(expected),
