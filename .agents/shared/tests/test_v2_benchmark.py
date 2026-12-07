@@ -25,7 +25,7 @@ SHARED = Path(__file__).resolve().parents[1]
 if str(SHARED) not in sys.path:
     sys.path.insert(0, str(SHARED))
 
-from v2_benchmark import efficiency_metrics, release_gate, scientific_metrics  # noqa: E402
+from v2_benchmark import BenchmarkError, efficiency_metrics, release_gate, scientific_metrics  # noqa: E402
 
 
 GOLD_PATH = Path(__file__).parent / "fixtures" / "v2" / "gold.json"
@@ -76,6 +76,17 @@ class ScientificBenchmarkTests(unittest.TestCase):
         result = scientific_metrics(self.gold, perfect_run(self.gold))
         self.assertEqual(15, result["case_count"])
         self.assertEqual([], result["critical_errors"])
+
+    def test_candidate_scoring_fields_must_be_objects(self):
+        for field in ("critical_fields", "expert_judgments"):
+            for value in (None, []):
+                with self.subTest(field=field, value=value):
+                    run = perfect_run(self.gold)
+                    run[0][field] = value
+                    with self.assertRaisesRegex(
+                        BenchmarkError, f"candidate case CI-01: {field} must be an object"
+                    ):
+                        scientific_metrics(self.gold, run)
 
     def test_false_exclusion_is_visible(self):
         run = perfect_run(self.gold)
