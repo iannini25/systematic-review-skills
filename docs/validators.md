@@ -352,21 +352,24 @@ Classify a review's question type and framework into its deterministic Phase
 Phase 6 continuation gate. Every subcommand writes its JSON result to `--output`
 using exclusive file creation (existing files are never overwritten) and exits
 **0** on success or **2** on validation, authorization, or I/O errors (printing
-`review-support error: ...` to stderr).
+`review-support error: ...` to stderr; argparse usage errors also exit **2** with
+argparse's own stderr message).
 
 ### `classify`
 
-Classify a question type and framework (with optional `--evidence-conditions`
-JSON) and write the hash-bound support artifact:
+Classify a question type and framework (with optional `--evidence-conditions PATH`
+reading a UTF-8 file containing a JSON object) and write the hash-bound support
+artifact:
 
 ```bash
-python3 .agents/shared/review_support.py classify --question-type intervention --framework PICOST --output support.json
+python3 .agents/shared/review_support.py classify --question-type exposure --framework PECO --output support.json
 ```
 
 ### `authorize`
 
-Bind a `REVIEW_SUPPORT_CONTINUATION_APPROVAL` receipt to an existing support
-artifact so an authorized partial or unsupported branch can pass Phase 6:
+Bind a `REVIEW_SUPPORT_CONTINUATION_APPROVAL` receipt (`approval.json`, bound to
+`support.json`'s `support_artifact_hash`) to a partial or unsupported support
+artifact so the branch can pass Phase 6:
 
 ```bash
 python3 .agents/shared/review_support.py authorize --support support.json --approval approval.json --output authorized_support.json
@@ -378,5 +381,5 @@ Evaluate the Phase 6 gate on a support artifact; allows `END_TO_END_SUPPORTED`
 or explicitly authorized branches and exits **2** otherwise:
 
 ```bash
-python3 .agents/shared/review_support.py enforce-phase6 --support support.json --output phase6_gate.json
+python3 .agents/shared/review_support.py enforce-phase6 --support authorized_support.json --output phase6_gate.json
 ```

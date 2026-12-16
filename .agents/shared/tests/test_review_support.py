@@ -35,13 +35,13 @@ import review_support as rs
 class ReviewSupportClassificationTests(unittest.TestCase):
     def test_mapping_branches(self):
         cases = [
-            ("intervention", "PICOST", rs.END_TO_END, "PHASE_18"),
-            ("exposure", "PECO", rs.PARTIAL, "PHASE_13_PLANNING"),
-            ("prevalence", "CoCoPop", rs.PARTIAL, "PHASE_11"),
-            ("prevalence", "Custom", rs.PARTIAL, "PHASE_11"),
-            ("qualitative", "SPIDER", rs.PARTIAL, "PHASE_10"),
-            ("qualitative", "PICo", rs.PARTIAL, "PHASE_10"),
-            ("diagnostic", "UNKNOWN_FRAMEWORK", rs.UNSUPPORTED, "PHASE_5"),
+            ("intervention", "PICOST", "END_TO_END_SUPPORTED", "PHASE_18"),
+            ("exposure", "PECO", "PARTIAL_PIPELINE_ONLY", "PHASE_13_PLANNING"),
+            ("condition", "CoCoPop", "PARTIAL_PIPELINE_ONLY", "PHASE_11"),
+            ("prevalence", "Custom", "PARTIAL_PIPELINE_ONLY", "PHASE_11"),
+            ("qualitative", "SPIDER", "PARTIAL_PIPELINE_ONLY", "PHASE_10"),
+            ("qualitative", "PICo", "PARTIAL_PIPELINE_ONLY", "PHASE_10"),
+            ("diagnostic", "UNKNOWN_FRAMEWORK", "UNSUPPORTED_DOWNSTREAM_BRANCH", "PHASE_5"),
         ]
         for question_type, framework, expected_status, expected_phase in cases:
             with self.subTest(question_type=question_type, framework=framework):
@@ -104,19 +104,21 @@ class ReviewSupportCliTests(unittest.TestCase):
             )
             self.assertEqual(0, proc.returncode, proc.stderr)
             written = json.loads(out_path.read_text(encoding="utf-8"))
-            self.assertEqual(rs.END_TO_END, written["support_status"])
+            self.assertEqual("END_TO_END_SUPPORTED", written["support_status"])
+            original_bytes = out_path.read_bytes()
 
             overwrite = self._run_cli(
                 "classify",
                 "--question-type",
-                "intervention",
+                "exposure",
                 "--framework",
-                "PICOST",
+                "PECO",
                 "--output",
                 str(out_path),
             )
             self.assertEqual(2, overwrite.returncode)
             self.assertIn("review-support error:", overwrite.stderr)
+            self.assertEqual(original_bytes, out_path.read_bytes())
 
     def test_cli_enforce_phase6_exits_2_on_unsupported_artifact(self):
         with tempfile.TemporaryDirectory() as tmpdir:
